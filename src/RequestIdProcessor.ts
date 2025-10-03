@@ -1,33 +1,33 @@
 // Requirements
-// given : property-test-case-2025.09.25-06-00.31.496-C_3_4_101_test_name_functional_l3_testcase_10_12345678
-//1- remove " if any
-//2- split test-case 
-//3- remove date
-//4- replace functional id _ with .
-//5- replace all _ with -
-//6- remove tail uuid
-//7- spilt tescase
+// GIVEN : 
+// "property-test-case-2025.09.25-06.00.31.496-C_3_4_101_test_name_functional_l3_testcase_10_12345678"
+// " property-e2e-test-case-2025.09.25-06.00.31.496-L1Integrations_test_name_Integration_validateSomething_315_123545678 "
+// property-test-case-2025.09.25-06.00.31.496-C_3_4_101_test_name_functional_testcase_Import_From_DataG_15_16_12345678
+// Receives:
+// property-e2e-test-case<->L1Integrations_test_name_Intergration_validateSomething_315
+// property-test-case<->C_3_4_101_test_name_functional_l3_testcase_10
+// property-test-case<->C_3_4_101_test_name_functional_testcase_Import_From_DataG_15_16
+//1. split test-case 
+//2. split right part
+//3. replace functional id _ with .
+//4. replace all _ with -
 //8- split stepid
+
 export class RequestIdProcessor {
     private line: string;
-    constructor(line: string) {
-        this.line = line;
-    }
 
-    removeAppostrophes() {
-        this.line = this.line.replaceAll("\"", "");
-        return this;
+    constructor(line: string) {
+        this.line = line.trim(); // Trim whitespace during initialization
     }
 
     splitTestCase() {
-        const pattern = /(^.+-test-case)(-\d{4}\.\d{2}\.\d{2}-\d{2}-\d{2}\.\d{2}\.\d{3}-)/;
-        this.line = this.line.replace(pattern, "## $1\n");
+        const pattern = /(?<testCase>^.+)(?<diamond><->)(?<rightPart>.+)/;
+        this.line = this.line.replace(pattern, "## $<testCase>\n### $<rightPart>");
         return this;
     }
 
     formatComponentId() {
-        const pattern = /(\w)_(\d)_(\d)_(\d{3})/;
-        this.line = this.line.replace(pattern, "### $1.$2.$3.$4");
+        this.line = this.line.replace(/(\w)_(\d)_(\d)_(\d{3})/, "$1.$2.$3.$4");
         return this;
     }
 
@@ -36,16 +36,17 @@ export class RequestIdProcessor {
         return this;
     }
 
-    removeTailingUuid() {
-        const pattern = /-[a-z0-9]{8}$/;
-        this.line = this.line.replace(pattern, "");
-        return this;
-    }
-
     splitTestCaseId() {
-        const patternPre = /(functional(-l2|-l3)?)-/;
-        const patternPost = /-(\d*$)/;
-        this.line = this.line.replace(patternPre, "$1\n#### ").replace(patternPost, "\n- $1");
+        const IMPORT = /(?<leftPart>.+\n.+)_(?<testCaseId>.+)_(?<step>Import.+$)/;
+        const STEP = /(?<leftPart>.+\n.+)_(?<testCaseId>.+)_(?<step>.+$)/;
+
+        const match = IMPORT.exec(this.line) || STEP.exec(this.line);
+
+        if (match?.groups) {
+            const { leftPart, testCaseId, step } = match.groups;
+            this.line = `${leftPart}\n#### ${testCaseId}\n- ${step}`;
+        }
+
         return this;
     }
 
@@ -53,4 +54,3 @@ export class RequestIdProcessor {
         return this.line;
     }
 }
-

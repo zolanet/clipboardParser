@@ -1,4 +1,5 @@
 import * as vscode from "vscode";
+import { getClipboard, writeToCurrentEditor } from './vsCodeHelper.js';
 
 const ETCS_FILENAME = /\w\.\d.+\.json/gm;
 const REPORT_SEPARATOR = /(?<=│)([^│]+)(?=│)/gm;
@@ -51,21 +52,6 @@ export async function pasteConsoleData() {
 }
 
 /* --- "Private Functions here" --- */
-
-async function getClipboard() {
-  return await vscode.env.clipboard.readText();
-}
-
-function writeToCurrentEditor(content: string[]) {
-  const editor = vscode.window.activeTextEditor;
-  if (editor) {
-    editor.edit((editBuilder) => {
-      content.forEach((line) => {
-        editBuilder.insert(editor.selection.active, `${line}\n`);
-      });
-    });
-  }
-}
 
 function parseTolist(text: string, regexp: RegExp) {
   const matches = text.match(regexp);
